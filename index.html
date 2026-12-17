@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Suivi personnel de matchs de badminton, simple, privé et utilisable hors-ligne.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f3f6f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c130e" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Badminton">
+  <title>Badminton — Suivi de matchs</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-view="form">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+
+  <header class="app-header">
+    <div class="app-header-inner">
+      <img class="brand-logo" src="./icons/icon-192.png" width="38" height="38" alt="">
+      <div class="brand-text">
+        <p class="brand-name">Badminton</p>
+        <p class="brand-sub">Suivi de matchs</p>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="main" tabindex="-1">
+    <div id="storage-alert" class="storage-alert" role="alert" hidden>
+      <h2 class="storage-alert-title" id="storage-alert-title">Données locales illisibles</h2>
+      <p class="storage-alert-text" id="storage-alert-text"></p>
+      <div class="storage-alert-actions" id="storage-alert-actions">
+        <button type="button" id="raw-export-btn" class="btn btn-secondary">Exporter le JSON brut</button>
+        <button type="button" id="reset-storage-btn" class="btn btn-danger-outline">Réinitialiser</button>
+      </div>
+    </div>
+
+    <!-- Écran 1 : saisie / édition d'un match -->
+    <section id="view-form" class="view" aria-labelledby="form-title">
+      <div class="view-head">
+        <div>
+          <p class="eyebrow" id="form-eyebrow">Saisie</p>
+          <h1 class="view-title" id="form-title" tabindex="-1">Nouveau match</h1>
+        </div>
+        <button type="button" id="cancel-edit-btn" class="btn btn-ghost btn-compact" hidden>Annuler</button>
+      </div>
+
+      <form id="match-form" novalidate autocomplete="off">
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="match-date">Date</label>
+          </div>
+          <input
+            id="match-date"
+            name="date"
+            class="input date-input"
+            type="date"
+            required
+            aria-describedby="date-error"
+          >
+          <p class="field-error" id="date-error" hidden></p>
+        </div>
+
+        <div class="field" role="group" aria-labelledby="result-label" aria-describedby="result-error">
+          <div class="field-head">
+            <span class="field-label" id="result-label">Résultat</span>
+          </div>
+          <div class="result-toggle">
+            <button type="button" class="result-btn result-btn--win" id="result-win" data-result="win" aria-pressed="false">
+              <span class="result-icon" aria-hidden="true">✓</span>
+              <span>Victoire</span>
+            </button>
+            <button type="button" class="result-btn result-btn--loss" id="result-loss" data-result="loss" aria-pressed="false">
+              <span class="result-icon" aria-hidden="true">✕</span>
+              <span>Défaite</span>
+            </button>
+          </div>
+          <p class="field-error" id="result-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="partner-input">Avec</label>
+            <span class="field-hint">Partenaire · 1 max</span>
+          </div>
+          <div class="chip-field" id="partner-field" data-kind="partner">
+            <span class="chips" id="partner-chips"></span>
+            <input
+              id="partner-input"
+              class="chip-input"
+              type="text"
+              placeholder="Ajouter un partenaire…"
+              maxlength="60"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="partner-suggestions"
+              aria-describedby="partner-error"
+              autocomplete="off"
+              autocapitalize="words"
+              enterkeyhint="done"
+              spellcheck="false"
+            >
+          </div>
+          <ul id="partner-suggestions" class="suggestions" role="listbox" aria-label="Joueurs connus comme partenaire" hidden></ul>
+          <p class="field-error" id="partner-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="opponents-input">Contre</label>
+            <span class="field-hint">Adversaires · 2 max</span>
+          </div>
+          <div class="chip-field" id="opponents-field" data-kind="opponents">
+            <span class="chips" id="opponents-chips"></span>
+            <input
+              id="opponents-input"
+              class="chip-input"
+              type="text"
+              placeholder="Ajouter un adversaire…"
+              maxlength="60"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls="opponents-suggestions"
+              aria-describedby="opponents-error opponents-hint"
+              autocomplete="off"
+              autocapitalize="words"
+              enterkeyhint="done"
+              spellcheck="false"
+            >
+          </div>
+          <ul id="opponents-suggestions" class="suggestions" role="listbox" aria-label="Joueurs connus comme adversaire" hidden></ul>
+          <p class="field-hint field-hint--below" id="opponents-hint">Validez avec Entrée, une virgule, « &amp; » ou en quittant le champ.</p>
+          <p class="field-error" id="opponents-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="match-comment">Commentaire</label>
+            <span class="field-hint">Optionnel</span>
+          </div>
+          <textarea
+            id="match-comment"
+            name="comment"
+            class="textarea"
+            rows="8"
+            placeholder="Ce qui a marché, ce qui n'a pas marché, les pièges de l'adversaire, les services…"
+          ></textarea>
+        </div>
+      </form>
+    </section>
+
+    <!-- Écran 2 : historique -->
+    <section id="view-history" class="view" aria-labelledby="history-title" hidden>
+      <div class="view-head">
+        <div>
+          <p class="eyebrow">Bilan</p>
+          <h1 class="view-title" id="history-title" tabindex="-1">Historique</h1>
+        </div>
+      </div>
+
+      <div id="history-content">
+        <section class="summary-card" aria-label="Bilan global">
+          <div class="summary-main">
+            <p class="summary-label">Bilan global</p>
+            <p class="summary-record" id="summary-record">0 V - 0 D</p>
+          </div>
+          <div class="summary-rate">
+            <p class="summary-percent" id="summary-percent">0 %</p>
+            <p class="summary-caption">de victoires</p>
+          </div>
+          <div class="summary-bar" aria-hidden="true"><span id="summary-bar-fill"></span></div>
+        </section>
+
+        <div id="history-empty" class="empty-state" hidden>
+          <p class="empty-title">Aucun match enregistré</p>
+          <p class="empty-text">Votre historique apparaîtra ici après votre premier match.</p>
+          <button type="button" id="empty-new-btn" class="btn btn-secondary">Saisir un match</button>
+        </div>
+
+        <div id="history-groups" class="history-groups"></div>
+
+        <section class="data-tools" aria-labelledby="data-tools-title">
+          <h2 class="data-tools-title" id="data-tools-title">Sauvegarde</h2>
+          <div class="data-tools-row">
+            <button type="button" id="export-btn" class="tool-btn">Exporter (JSON)</button>
+            <button type="button" id="import-btn" class="tool-btn">Importer (JSON)</button>
+            <button type="button" id="copy-btn" class="tool-btn">Copier en texte</button>
+          </div>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+          <p id="data-status" class="data-status" role="status" hidden></p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barre d'enregistrement fixe, au-dessus de la navigation -->
+  <div id="save-bar" class="save-bar">
+    <div class="save-bar-inner">
+      <button type="button" id="delete-match-btn" class="btn btn-danger-outline" hidden>Supprimer</button>
+      <button type="submit" form="match-form" id="save-btn" class="btn btn-primary btn-save">Enregistrer</button>
+    </div>
+  </div>
+
+  <!-- Navigation basse -->
+  <nav class="bottom-nav" aria-label="Navigation principale">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item is-active" id="nav-new" data-target="form" aria-current="page">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 8v8M8 12h8"></path>
+        </svg>
+        <span>Nouveau match</span>
+      </button>
+      <button type="button" class="nav-item" id="nav-history" data-target="history">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 7v5l3.4 2"></path>
+        </svg>
+        <span>Historique</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Confirmation générique : suppression d'un match ou réinitialisation -->
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-text">
+    <form method="dialog" class="dialog-card">
+      <h2 class="dialog-title" id="confirm-dialog-title">Confirmer</h2>
+      <p class="dialog-text" id="confirm-dialog-text"></p>
+      <div class="dialog-actions">
+        <button type="submit" value="cancel" class="btn btn-secondary">Annuler</button>
+        <button type="submit" value="confirm" class="btn btn-danger" id="confirm-dialog-btn">Confirmer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Choix fusionner / remplacer lors d'un import -->
+  <dialog id="import-dialog" class="dialog" aria-labelledby="import-dialog-title" aria-describedby="import-dialog-text">
+    <form method="dialog" class="dialog-card">
+      <h2 class="dialog-title" id="import-dialog-title">Importer la sauvegarde</h2>
+      <p class="dialog-text" id="import-dialog-text"></p>
+      <div class="dialog-actions dialog-actions--stack">
+        <button type="submit" value="merge" class="btn btn-primary">Fusionner</button>
+        <button type="submit" value="replace" class="btn btn-secondary">Remplacer tout</button>
+        <button type="submit" value="cancel" class="btn btn-ghost">Annuler</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
